@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Press heart ❤️</title>
+  <meta name="description" content="Haz clic en el corazón para liberar frases de amor. Optimizado para un rendimiento fluido en móviles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❤️</text></svg>">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --fg: #ffffff;
+      --pink: #ffd6e7;
+      --heart: #ff2b4f;
+      --shadow: rgba(255, 43, 79, 0.6);
+      --textGlow: 0 0 .6rem rgba(255, 214, 231, .9);
+      --maxWidth: 1200px;
+      --messageBoxBg: rgba(139, 69, 119, 0.6);
+    }
+    * { 
+      box-sizing: border-box; 
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Sour Gummy", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--fg);
+      background: linear-gradient(to bottom, #000000, #2a3a6b);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .scene {
+      position: relative;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .scene[data-bg="stars"]::before {
+      content: "";
+      position: absolute; inset: -50% -50%;
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        radial-gradient(3px 3px at 15px 25px, #fff 50%, transparent 51%), radial-gradient(2px 2px at 45px 75px, #fff 50%, transparent 51%),
+        radial-gradient(4px 4px at 85px 45px, #fff 50%, transparent 51%), radial-gradient(3px 3px at 125px 15px, #fff 50%, transparent 51%);
+      background-size: 500px 400px;
+      animation: twinkleA 4s ease-in-out infinite;
+    }
+    @keyframes twinkleA { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .heart-container { position: relative; display: flex; align-items: center; justify-content: center; transform: translateY(-40px); }
+    @media (min-height: 800px) { .heart-container { transform: translateY(0); } }
+    .heart-btn { display: grid; place-items: center; width: clamp(280px, 40vmin, 520px); height: clamp(280px, 40vmin, 520px); border: none; background: transparent; cursor: pointer; filter: drop-shadow(0 0 40px rgba(255, 43, 79, .55)); transition: transform .1s ease; z-index: 2; }
+    .heart-btn:active { transform: scale(.95); }
+    .heart { width: 85%; height: 85%; display: block; transform-origin: center center; }
+    .heart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .heart svg .core { fill: var(--heart); filter: drop-shadow(0 0 20px var(--shadow)) drop-shadow(0 0 40px rgba(255, 43, 79, .4)); animation: gentleBeat 2.5s ease-in-out infinite; transform-origin: 50% 50%; }
+    @keyframes gentleBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .heart-btn.clicked .heart svg .core { animation: strongBeat 0.7s cubic-bezier(0.17, 0.67, 0.83, 0.67), gentleBeat 2.5s ease-in-out infinite 0.7s; }
+    @keyframes strongBeat { 0% { transform: scale(1); } 15% { transform: scale(1.8); } 30% { transform: scale(0.6); } 45% { transform: scale(1.6); } 60% { transform: scale(0.7); } 75% { transform: scale(1.3); } 90% { transform: scale(0.9); } 100% { transform: scale(1); } }
+    .phrase { position: absolute; display: inline-block; padding: .8em 1.4em; background: var(--messageBoxBg); border-radius: 25px; border: 1px solid rgba(255,214,231,.3); font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,.6), var(--textGlow); pointer-events: none; font-size: clamp(14px, 2.2vw, 26px); color: var(--pink); opacity: 0; z-index: 10; box-shadow: 0 8px 32px rgba(255, 43, 79, .2); transform: translate(-50%, -50%); white-space: nowrap; }
+    .phrase.shooting { animation: shootAndFall var(--duration, 6s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+    @keyframes shootAndFall { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 10% { opacity: 1; transform: translate(calc(-50% + var(--shoot-x)), calc(-50% + var(--shoot-y))) scale(1.1); } 90% { opacity: 1; transform: translate(calc(-50% + var(--final-x)), calc(-50% + var(--final-y))) scale(.85); } 100% { opacity: 0; transform: translate(calc(-50% + var(--final-x)), calc(-50% + var(--final-y))) scale(.7); } }
+    .particle { position: absolute; width: 4px; height: 4px; background: var(--heart); border-radius: 50%; pointer-events: none; z-index: 1; opacity: 0; }
+    .particle.burst { animation: particleBurst 1s ease-out forwards; }
+    @keyframes particleBurst { 0% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(0) translate(var(--particle-x, 0px), var(--particle-y, 0px)); } }
+    .music-player { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--messageBoxBg); padding: 10px 18px; border-radius: 20px; border: 1px solid rgba(255,214,231,.3); box-shadow: 0 8px 32px rgba(255, 43, 79, .2); display: flex; align-items: center; gap: 12px; z-index: 100; backdrop-filter: blur(10px); min-width: 260px; opacity: 0; transform: translateX(-50%) translateY(-100%); transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    .music-player.active { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .play-pause-btn { background: rgba(255, 43, 79, 0.8); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; font-size: 16px; transition: all 0.3s ease; }
+    .play-pause-btn svg { width: 16px; height: 16px; fill: currentColor; }
+    .progress-container { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .song-info { font-size: 13px; color: var(--pink); font-weight: 500; }
+    .progress-bar { width: 100%; height: 3px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; cursor: pointer; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #ff2b4f, #ff5f7a); width: 0%; }
+    .time-display { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255, 214, 231, 0.8); }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene" data-bg="stars">
+    <div class="heart-container">
+      <button class="heart-btn" id="heartBtn">
+        <span class="heart">
+          <svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g" cx="50%" cy="40%" r="70%">
+                <stop offset="0%" stop-color="#ff5f7a" />
+                <stop offset="40%" stop-color="#ff2b4f" />
+                <stop offset="100%" stop-color="#c91534" />
+              </radialGradient>
+            </defs>
+            <path class="core" d="M100,162.2C17.7,99.5,6,77.5,6,52.3C6,27.1,27.1,6,52.3,6c15.4,0,30.8,7.7,40,20.6l7.7,9.6l7.7-9.6 c9.2-12.9,24.6-20.6,40-20.6c25.2,0,46.3,21.1,46.3,46.3c0,25.2-11.7,47.2-94,109.9L100,162.2L100,162.2z" fill="url(#g)"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+    <div class="music-player" id="musicPlayer">
+      <button class="play-pause-btn" id="playPauseBtn">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <div class="progress-container">
+        <div class="song-info">Te dedico esta canción ❤️</div>
+        <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="time-display"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" loop>
+    <source src="https://files.catbox.moe/y678hr.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const PHRASES = ["Eres mi mejor aventura ✨ 💖", "Contigo todo es magia 🌙 💖", "Mi refugio favorito eres tú 🏡 💖", "Tu sonrisa ilumina mi vida 🌟 💖", "Eres mi canción infinita 🎶 💖", "Mi destino eres tú 💫 💖", "A tu lado, soy feliz 💖", "Te amo cada día más 💖"];
+    const scene = document.getElementById('scene');
+    const heartBtn = document.getElementById('heartBtn');
+    const musicPlayer = document.getElementById('musicPlayer');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalTimeEl = document.getElementById('totalTime');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    let isProcessing = false, firstClick = true, isPlaying = false;
+
+    function triggerRelease(e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (isProcessing) return;
+      isProcessing = true;
+      if (firstClick) { activateMusic(); firstClick = false; }
+      releasePhrase();
+      setTimeout(() => { isProcessing = false; }, 300);
+    }
+    function activateMusic() {
+      musicPlayer.classList.add('active');
+      audioPlayer.play().then(() => { isPlaying = true; pauseIcon.style.display='block'; playIcon.style.display='none'; }).catch(e => console.log(e));
+    }
+    function togglePlayPause() {
+      if (isPlaying) { audioPlayer.pause(); playIcon.style.display='block'; pauseIcon.style.display='none'; isPlaying = false; }
+      else { audioPlayer.play().then(() => { pauseIcon.style.display='block'; playIcon.style.display='none'; isPlaying = true; }); }
+    }
+    function updateProgress() {
+      if (audioPlayer.duration) {
+        progressFill.style.width = (audioPlayer.currentTime / audioPlayer.duration) * 100 + '%';
+        currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+        totalTimeEl.textContent = formatTime(audioPlayer.duration);
+      }
+    }
+    function formatTime(secs) { const m = Math.floor(secs / 60), s = Math.floor(secs % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+    function seekAudio(e) { audioPlayer.currentTime = ((e.clientX - progressBar.getBoundingClientRect().left) / progressBar.getBoundingClientRect().width) * audioPlayer.duration; }
+    
+    heartBtn.addEventListener('click', triggerRelease);
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    progressBar.addEventListener('click', seekAudio);
+    audioPlayer.addEventListener('timeupdate', updateProgress);
+    
+    function releasePhrase() {
+      heartBtn.classList.add('clicked'); setTimeout(() => heartBtn.classList.remove('clicked'), 700);
+      createParticlesBurst(); createPhrase();
+    }
+    function createPhrase() {
+      const el = document.createElement('div'); el.className = 'phrase shooting'; el.textContent = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+      const r = heartBtn.getBoundingClientRect(), s = scene.getBoundingClientRect();
+      el.style.left = (r.left + r.width / 2 - s.left) + 'px'; el.style.top = (r.top + r.height / 2 - s.top) + 'px';
+      const a = Math.random() * 120 - 150, f = Math.random() * 80 + 150;
+      const sx = Math.cos(a * Math.PI / 180) * f, sy = Math.sin(a * Math.PI / 180) * f;
+      el.style.setProperty('--shoot-x', sx + 'px'); el.style.setProperty('--shoot-y', sy + 'px');
+      el.style.setProperty('--final-x', (sx + Math.random() * 200 - 100) + 'px'); el.style.setProperty('--final-y', (sy + Math.random() * 200 + 250) + 'px');
+      el.style.setProperty('--duration', (Math.random() * 2 + 4.5) + 's');
+      scene.appendChild(el); el.addEventListener('animationend', () => el.remove());
+    }
+    function createParticlesBurst() {
+      const r = heartBtn.getBoundingClientRect(), s = scene.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - s.left, cy = r.top + r.height / 2 - s.top;
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div'); p.className = 'particle burst'; p.style.left = cx + 'px'; p.style.top = cy + 'px';
+        const a = Math.random() * 360, d = Math.random() * 40 + 50;
+        p.style.setProperty('--particle-x', Math.cos(a * Math.PI / 180) * d + 'px'); p.style.setProperty('--particle-y', Math.sin(a * Math.PI / 180) * d + 'px');
+        scene.appendChild(p); p.addEventListener('animationend', () => p.remove());
+      }
+    }
+  </script>
+</body>
+</html>
